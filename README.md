@@ -29,6 +29,13 @@ $EDITOR config.env
 ./installer/verify.sh --config ./config.env
 ```
 
+Update the orchestrator and component checkouts:
+
+```bash
+./installer/update.sh --config ./config.env
+./installer/update.sh --config ./config.env --apply
+```
+
 The installer expects `LLAMA_SERVER_BIN` and model files to already exist. See [docs/INSTALL.md](docs/INSTALL.md) and [docs/MODEL_MANIFEST.md](docs/MODEL_MANIFEST.md).
 
 ## Repository Layout
@@ -45,4 +52,3 @@ The installer expects `LLAMA_SERVER_BIN` and model files to already exist. See [
 - No `llama.cpp` build automation in v1.
 - No whole-stack Docker deployment. Docker is only used for the local-command MCP sandbox.
 - No secrets or local model paths are committed.
-

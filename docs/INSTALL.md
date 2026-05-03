@@ -68,6 +68,24 @@ Useful options:
 
 The verifier checks shell syntax, optional shellcheck, systemd units, nginx config, service state, loopback health endpoints, nginx Basic auth behavior, `/api/v1/models`, and app port bind addresses.
 
+## Update
+
+Update the orchestrator and all component checkouts:
+
+```bash
+./installer/update.sh --config ./config.env
+```
+
+Apply the updated code to the running stack:
+
+```bash
+./installer/update.sh --config ./config.env --apply
+```
+
+The update command pulls local `*_SOURCE_DIR` overrides with `git pull --ff-only`.
+Installer-managed components are fetched and checked out at the pinned refs in
+`components/component-lock.env`.
+
 ## Runtime Files
 
 Generated files are intentionally outside the git repo:
@@ -79,4 +97,3 @@ Generated files are intentionally outside the git repo:
 - launchers and binaries: `${INSTALL_ROOT}/bin/`
 - Basic auth credential: `${INSTALL_ROOT}/secrets/nginx-basic-auth.txt`
 - nginx site: `/etc/nginx/sites-available/llm-workbench`
-

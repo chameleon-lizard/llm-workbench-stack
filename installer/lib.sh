@@ -109,6 +109,7 @@ load_stack_config() {
   NGINX_SITE_AVAILABLE="${NGINX_SITE_AVAILABLE:-/etc/nginx/sites-available/llm-workbench}"
   NGINX_SITE_ENABLED="${NGINX_SITE_ENABLED:-/etc/nginx/sites-enabled/llm-workbench}"
   NGINX_HTPASSWD_FILE="${NGINX_HTPASSWD_FILE:-/etc/nginx/.htpasswd-llm-workbench}"
+  NGINX_GROUP="${NGINX_GROUP:-www-data}"
   NGINX_PASSWORD_FILE="${NGINX_PASSWORD_FILE:-$SECRETS_DIR/nginx-basic-auth.txt}"
   NGINX_BASIC_AUTH_USER="${NGINX_BASIC_AUTH_USER:-llm}"
 
@@ -131,7 +132,7 @@ load_stack_config() {
   export LLAMA_SWAP_CONFIG_DIR LLAMA_SWAP_CONFIG LLAMA_SWAP_BIN LLAMA_SERVER_BIN LLAMA_SERVER_BIN_DIR
   export NODE_BIN NODE_BIN_DIR NPM_BIN SUPERGATEWAY_BIN WEB_SEARCH_MCP_BIN LOCAL_COMMAND_RUN_MCP_BIN
   export LOCAL_COMMAND_SANDBOX_IMAGE LOCAL_COMMAND_WORKSPACE_ROOT LOCAL_COMMAND_RUN_MCP_CONFIG LOCAL_COMMAND_AUDIT_LOG
-  export MCP_CLIENT_CONFIG USER_SYSTEMD_DIR NGINX_SITE_AVAILABLE NGINX_SITE_ENABLED NGINX_HTPASSWD_FILE
+  export MCP_CLIENT_CONFIG USER_SYSTEMD_DIR NGINX_SITE_AVAILABLE NGINX_SITE_ENABLED NGINX_HTPASSWD_FILE NGINX_GROUP
   export NGINX_PASSWORD_FILE NGINX_BASIC_AUTH_USER PUBLIC_HOST_OR_IP LAN_CIDR MODEL_DIR
 }
 
@@ -345,6 +346,49 @@ install_llama_swap_binary() {
   export LLAMA_SWAP_BIN
 }
 
+patch_supergateway_loopback_bind() {
+  local package_dir="$NODE_TOOLS_DIR/node_modules/supergateway"
+  [[ -d "$package_dir" ]] || die "supergateway package not found at $package_dir"
+  log "supergateway: forcing HTTP listeners to 127.0.0.1"
+  python3 - "$package_dir" <<'PY'
+from pathlib import Path
+import sys
+
+package_dir = Path(sys.argv[1])
+files = [
+    package_dir / "dist/gateways/stdioToStatefulStreamableHttp.js",
+    package_dir / "dist/gateways/stdioToStatelessStreamableHttp.js",
+    package_dir / "dist/gateways/stdioToSse.js",
+    package_dir / "dist/gateways/stdioToWs.js",
+]
+replacements = {
+    "app.listen(port, () => {": "app.listen(port, \"127.0.0.1\", () => {",
+    "httpServer.listen(port, () => {": "httpServer.listen(port, \"127.0.0.1\", () => {",
+}
+
+changed = False
+for path in files:
+    if not path.exists():
+        continue
+    text = path.read_text(encoding="utf-8")
+    original = text
+    for before, after in replacements.items():
+        text = text.replace(before, after)
+    if text != original:
+        path.write_text(text, encoding="utf-8")
+        changed = True
+
+if not changed:
+    for path in files:
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            if "listen(port, \"127.0.0.1\"" in text:
+                break
+    else:
+        raise SystemExit("supergateway listener pattern not found; cannot enforce loopback bind")
+PY
+}
+
 generate_llama_swap_config() {
   local template="$REPO_ROOT/templates/llama-swap.config.yaml.tmpl"
   local i alias name context args model_path mmproj_path
@@ -410,7 +454,12 @@ install_nginx_password() {
 
   tmp="$(mktemp)"
   printf '%s\n' "$password" | htpasswd -i -B -c "$tmp" "$NGINX_BASIC_AUTH_USER" >/dev/null
-  sudo_run install -m 0640 "$tmp" "$NGINX_HTPASSWD_FILE"
+  if getent group "$NGINX_GROUP" >/dev/null 2>&1; then
+    sudo_run install -D -o root -g "$NGINX_GROUP" -m 0640 "$tmp" "$NGINX_HTPASSWD_FILE"
+  else
+    warn "nginx group '$NGINX_GROUP' not found; installing htpasswd as world-readable bcrypt hashes"
+    sudo_run install -D -m 0644 "$tmp" "$NGINX_HTPASSWD_FILE"
+  fi
   rm -f "$tmp"
 }
 
@@ -422,4 +471,3 @@ render_nginx_site() {
     sudo_run rm -f /etc/nginx/sites-enabled/default
   fi
 }
-

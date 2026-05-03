@@ -137,6 +137,7 @@ install_components() {
 
   log "supergateway: installing pinned version $SUPERGATEWAY_VERSION"
   "$NPM_BIN" install --prefix "$NODE_TOOLS_DIR" "supergateway@$SUPERGATEWAY_VERSION"
+  patch_supergateway_loopback_bind
 
   install_llama_swap_binary
 }
