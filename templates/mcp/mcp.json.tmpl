@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "{{WEB_SEARCH_MCP_BIN}}",
+      "args": [],
+      "env": {
+        "BROWSER_HEADLESS": "true",
+        "MAX_BROWSERS": "3",
+        "BROWSER_TYPES": "chromium,firefox",
+        "DEFAULT_TIMEOUT": "6000",
+        "MAX_CONTENT_LENGTH": "10000"
+      }
+    },
+    "local-command-run": {
+      "command": "{{LOCAL_COMMAND_RUN_MCP_BIN}}",
+      "args": [
+        "--config",
+        "{{LOCAL_COMMAND_RUN_MCP_CONFIG}}"
+      ],
+      "env": {}
+    }
+  }
+}
+

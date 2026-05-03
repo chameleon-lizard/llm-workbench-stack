@@ -1,0 +1,18 @@
+[Unit]
+Description=local-command-run MCP HTTP bridge
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory={{LOCAL_COMMAND_RUN_MCP_DIR}}
+Environment=PATH={{NODE_BIN_DIR}}:{{BIN_DIR}}:/usr/local/bin:/usr/bin:/bin
+Environment=HOST=127.0.0.1
+ExecStart={{SUPERGATEWAY_BIN}} --stdio "{{LOCAL_COMMAND_RUN_MCP_BIN}} --config {{LOCAL_COMMAND_RUN_MCP_CONFIG}}" --outputTransport streamableHttp --port {{LOCAL_COMMAND_RUN_MCP_PORT}} --streamableHttpPath /mcp --healthEndpoint /healthz --stateful --sessionTimeout 900000 --logLevel info --protocolVersion 2025-06-18
+Restart=on-failure
+RestartSec=3
+TasksMax=96
+MemoryMax=2G
+UMask=0077
+
+[Install]
+WantedBy=default.target

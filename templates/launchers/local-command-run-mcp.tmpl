@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH="{{LOCAL_COMMAND_RUN_MCP_DIR}}${PYTHONPATH:+:$PYTHONPATH}"
+
+cmd=(/usr/bin/python3 -m local_workspace_agent.server "$@")
+
+if command -v sg >/dev/null 2>&1 \
+  && getent group docker | grep -q "\b$(id -un)\b" \
+  && ! id -nG | tr ' ' '\n' | grep -qx docker; then
+  quoted=""
+  for arg in "${cmd[@]}"; do
+    printf -v q '%q' "$arg"
+    quoted+=" $q"
+  done
+  exec sg docker -c "export PYTHONPATH=$(printf '%q' "$PYTHONPATH"); exec$quoted"
+fi
+
+exec "${cmd[@]}"
+

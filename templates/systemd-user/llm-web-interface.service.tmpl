@@ -1,0 +1,20 @@
+[Unit]
+Description=LLM Workbench static web UI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory={{LLM_WEB_INTERFACE_DIR}}
+ExecStart=/usr/bin/python3 -m http.server {{LLM_WEB_PORT}} --bind 127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+TasksMax=16
+MemoryMax=256M
+UMask=0077
+
+[Install]
+WantedBy=default.target
+

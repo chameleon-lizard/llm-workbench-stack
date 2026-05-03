@@ -1,0 +1,26 @@
+{
+  "server": {
+    "name": "local-command-run"
+  },
+  "workspaces": {
+    "default": {
+      "root": "{{LOCAL_COMMAND_WORKSPACE_ROOT}}",
+      "sandbox_image": "{{LOCAL_COMMAND_SANDBOX_IMAGE}}",
+      "default_timeout_sec": 30,
+      "max_timeout_sec": 120,
+      "max_output_bytes": 20000,
+      "network": "disabled"
+    }
+  },
+  "policy": {
+    "mutation": {
+      "allow_write_file": true,
+      "allow_apply_patch": true
+    }
+  },
+  "logging": {
+    "enabled": true,
+    "path": "{{LOCAL_COMMAND_AUDIT_LOG}}"
+  }
+}
+

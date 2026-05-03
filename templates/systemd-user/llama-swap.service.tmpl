@@ -1,0 +1,21 @@
+[Unit]
+Description=llama-swap local model hot-swap proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory={{LLAMA_SWAP_CONFIG_DIR}}
+Environment=PATH={{BIN_DIR}}:{{LLAMA_SERVER_BIN_DIR}}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart={{LLAMA_SWAP_BIN}} -config {{LLAMA_SWAP_CONFIG}} -listen 127.0.0.1:{{LLAMA_SWAP_PORT}} -watch-config
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+TasksMax=256
+UMask=0077
+
+[Install]
+WantedBy=default.target
+

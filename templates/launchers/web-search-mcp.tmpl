@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "{{WEB_SEARCH_MCP_DIR}}"
+exec "{{NODE_BIN}}" "{{WEB_SEARCH_MCP_DIR}}/dist/index.js"
+

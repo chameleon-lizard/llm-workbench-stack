@@ -1,0 +1,26 @@
+[Unit]
+Description=web-search MCP HTTP bridge for LLM Workbench
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory={{WEB_SEARCH_MCP_DIR}}
+Environment=PATH={{NODE_BIN_DIR}}:{{BIN_DIR}}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HOST=127.0.0.1
+Environment=BROWSER_HEADLESS=true
+Environment=MAX_BROWSERS=3
+Environment=BROWSER_TYPES=chromium,firefox
+Environment=DEFAULT_TIMEOUT=6000
+Environment=MAX_CONTENT_LENGTH=10000
+ExecStart={{SUPERGATEWAY_BIN}} --stdio {{WEB_SEARCH_MCP_BIN}} --outputTransport streamableHttp --port {{WEB_SEARCH_MCP_PORT}} --baseUrl http://127.0.0.1:{{WEB_SEARCH_MCP_PORT}} --streamableHttpPath /mcp --stateful --sessionTimeout 900000 --healthEndpoint /healthz --logLevel info
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+TasksMax=160
+MemoryMax=3G
+UMask=0077
+
+[Install]
+WantedBy=default.target
+
