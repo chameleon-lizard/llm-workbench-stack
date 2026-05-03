@@ -36,6 +36,13 @@ Update the orchestrator and component checkouts:
 ./installer/update.sh --config ./config.env --apply
 ```
 
+Tear down generated runtime so the install can be rerun cleanly:
+
+```bash
+./installer/teardown.sh --config ./config.env
+./installer/install.sh --config ./config.env
+```
+
 The installer expects `LLAMA_SERVER_BIN` and model files to already exist. See [docs/INSTALL.md](docs/INSTALL.md) and [docs/MODEL_MANIFEST.md](docs/MODEL_MANIFEST.md).
 
 ## Repository Layout

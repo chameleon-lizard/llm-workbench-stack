@@ -86,6 +86,21 @@ The update command pulls local `*_SOURCE_DIR` overrides with `git pull --ff-only
 Installer-managed components are fetched and checked out at the pinned refs in
 `components/component-lock.env`.
 
+## Teardown
+
+Remove generated runtime and prepare for a clean reinstall:
+
+```bash
+./installer/teardown.sh --config ./config.env
+./installer/install.sh --config ./config.env
+```
+
+The teardown creates a backup under `~/llm-workbench-teardowns/`, stops and
+disables generated user services, removes generated configs, removes the nginx
+workbench site/auth file, clears local-command Docker sessions, removes the
+sandbox image, and removes `INSTALL_ROOT`. It does not remove model files,
+`LLAMA_SERVER_BIN`, `config.env`, system packages, Docker, UFW, or SSH.
+
 ## Runtime Files
 
 Generated files are intentionally outside the git repo:

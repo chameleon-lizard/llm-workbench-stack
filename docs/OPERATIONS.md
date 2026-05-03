@@ -46,6 +46,19 @@ Status helper:
 
 Backups include local config, generated service/config files, component lock metadata, and the nginx Basic auth credential file when readable.
 
+## Teardown And Reinstall
+
+To remove generated runtime state and prepare for a clean reinstall:
+
+```bash
+./installer/teardown.sh --config ./config.env
+./installer/install.sh --config ./config.env
+```
+
+Use `--dry-run` to preview actions and `--yes` for non-interactive teardown.
+The teardown does not remove `config.env`, model files, `LLAMA_SERVER_BIN`,
+system packages, Docker, UFW, or SSH.
+
 ## Rotate Nginx Password
 
 ```bash
@@ -77,4 +90,3 @@ systemctl is-active nginx docker containerd
 ## Browser Storage
 
 If old image attachments filled browser storage, clear local storage for the workbench origin in the browser dev tools or site settings. This does not affect server-side models or configs.
-
